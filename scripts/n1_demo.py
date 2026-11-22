@@ -4,7 +4,7 @@ from sqlalchemy.orm import selectinload,sessionmaker
 from dotenv import load_dotenv
 import os
 
-from models import Ticket,User
+from app.models import Ticket,User
 
 load_dotenv()
 

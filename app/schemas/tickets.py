@@ -1,19 +1,7 @@
-from pydantic import BaseModel,EmailStr,Field , ConfigDict ,field_validator
-from models import Roles,Ticket_status,Order_status,Priorities
-from typing import Optional
+from pydantic import BaseModel,Field , ConfigDict ,field_validator
+from app.models.tickets import Ticket_status,Priorities
 from datetime import datetime
 
-class UserCreate(BaseModel):
-    name:str
-    email:EmailStr
-    hashed_password:str = Field(min_length=8)
-
-class UserResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id:int
-    name:str
-    email:EmailStr
-    role:Roles
 
 class TicketCreate(BaseModel):
     title:str = Field(min_length=3,max_length=120)
@@ -50,16 +38,3 @@ class TicketPartialUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
     status: Ticket_status | None = None
     priority: Priorities | None = None
-class OrderCreate(BaseModel):
-    user_id:int
-    item:str
-    amount:float
-    status:Order_status
-
-class OrderResponse(BaseModel):
-    id:int
-    user_id:int
-    item:str
-    amount:float
-    status:Order_status
-    created_at:datetime

@@ -1,0 +1,24 @@
+from app.database import Base
+from sqlalchemy import Column,Integer,String,func,DateTime
+from sqlalchemy.dialects.postgresql import ENUM
+from sqlalchemy.orm import relationship
+from enum import Enum
+
+
+class Roles(str,Enum):
+    user='user'
+    admin='admin'
+
+class User(Base):
+    __tablename__="users"
+
+    id = Column(Integer,primary_key=True,index=True)
+    name = Column(String,nullable=False)
+    email = Column(String,unique=True,index=True,nullable=False)
+    hashed_password = Column(String,nullable=False)
+    role = Column(ENUM(Roles,name='user_role'),nullable=False,default=Roles.user)
+    created_at = Column(DateTime(timezone=True),server_default=func.now(),nullable=False)
+
+    tickets = relationship("Ticket",back_populates="owner",cascade="all , delete-orphan", passive_deletes=True)
+
+    orders = relationship("Order",back_populates="owner",cascade="all , delete-orphan", passive_deletes=True)
