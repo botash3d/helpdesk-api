@@ -5,6 +5,7 @@ from app.schemas.tickets import *
 from app.database import get_db
 from sqlalchemy.orm import Session
 from typing import Optional
+from app.security import get_current_user
 
 router = APIRouter(
     prefix="/tickets",
@@ -12,7 +13,7 @@ router = APIRouter(
 )
 
 @router.post("/",response_model=TicketResponse,status_code=status.HTTP_201_CREATED)
-def create_ticket(ticket:TicketCreate,db:Session=Depends(get_db)):
+def create_ticket(ticket:TicketCreate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     if not db.get(User,ticket.owner_id):
         raise HTTPException(status_code=404,detail="Owner Not Found")
     new_ticket = Ticket(**ticket.model_dump())
@@ -23,6 +24,7 @@ def create_ticket(ticket:TicketCreate,db:Session=Depends(get_db)):
 
 @router.get("/",response_model=TicketListResponse)
 def get_all_tickets(ticket_status:Optional[Ticket_status]=Query(None,alias="status"),
+                    current_user:User=Depends(get_current_user),
                     priority:Optional[Priorities]=None,
                     page:int=Query(1,ge=1),
                     page_size:int=Query(10,ge=5,le=100),
@@ -39,14 +41,14 @@ def get_all_tickets(ticket_status:Optional[Ticket_status]=Query(None,alias="stat
     return {"count":total,"tickets":tickets}
 
 @router.get("/{id}",response_model=TicketResponse)
-def ticket_with_id(id:int,db:Session=Depends(get_db)):
+def ticket_with_id(id:int,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     ticket = db.get(Ticket,id)
     if not ticket:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
     return ticket
 
 @router.put("/{id}",response_model=TicketResponse,status_code=status.HTTP_200_OK)
-def update_full_ticket(id:int , body:TicketUpdate,db:Session=Depends(get_db)):
+def update_full_ticket(id:int  , body:TicketUpdate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     t = db.get(Ticket,id)
     if not t:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
@@ -57,7 +59,7 @@ def update_full_ticket(id:int , body:TicketUpdate,db:Session=Depends(get_db)):
 
     return t
 @router.patch("/{id}",response_model=TicketResponse,status_code=status.HTTP_200_OK)
-def update_partial_content(id:int,body:TicketPartialUpdate,db:Session=Depends(get_db)):
+def update_partial_content(id:int,body:TicketPartialUpdate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     t = db.get(Ticket,id)
     if not t:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
@@ -70,7 +72,7 @@ def update_partial_content(id:int,body:TicketPartialUpdate,db:Session=Depends(ge
     return t
 
 @router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
-def delete_ticket(id:int,db:Session=Depends(get_db)):
+def delete_ticket(id:int,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     ticket = db.get(Ticket,id)
     if not ticket:
         raise HTTPException(status_code=404,detail="Ticket Not Found")

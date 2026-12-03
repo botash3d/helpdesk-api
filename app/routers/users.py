@@ -3,7 +3,7 @@ from app.models import User
 from app.schemas.users import *
 from sqlalchemy.orm import Session
 from app.database import get_db
-
+from app.security import get_current_user
 
 router = APIRouter(
     prefix="/users",
@@ -23,3 +23,6 @@ def delete_user(id:int,db:Session=Depends(get_db)):
     db.delete(user)
     db.commit()
 
+@router.get("/me")
+async def read_current_user(current_user:User=Depends(get_current_user)):
+    return current_user
