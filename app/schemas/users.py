@@ -5,6 +5,7 @@ class UserCreate(BaseModel):
     name:str
     email:EmailStr
     password:str = Field(min_length=8)
+    role:Roles
 
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

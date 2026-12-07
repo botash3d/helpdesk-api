@@ -5,7 +5,7 @@ from sqlalchemy import pool
 
 from alembic import context
 
-from app.models.user import User , Ticket , Order
+from app.models import User , Ticket , Order
 from app.database import Base
 import os
 from dotenv import load_dotenv

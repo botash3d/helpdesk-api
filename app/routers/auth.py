@@ -21,7 +21,7 @@ def create_user(user:UserCreate,db:Session=Depends(get_db)):
     if db_user:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT,detail="Email already exists")
     passwd_hash = hash_password(user.password)
-    new_user=User(name=user.name,email=user.email,hashed_password=passwd_hash)
+    new_user=User(name=user.name,email=user.email,hashed_password=passwd_hash,role=user.role)
     db.add(new_user)
     try:
         db.flush()

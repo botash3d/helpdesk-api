@@ -6,8 +6,6 @@ from datetime import datetime
 class TicketCreate(BaseModel):
     title:str = Field(min_length=3,max_length=120)
     description:str | None = None
-    priority:Priorities
-    owner_id:int
 
 class TicketResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

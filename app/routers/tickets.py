@@ -1,11 +1,12 @@
 from fastapi import APIRouter,HTTPException,Depends,status,Query
 from app.models.tickets import Ticket,Ticket_status
-from app.models import User
+from app.models import User,Roles
 from app.schemas.tickets import *
 from app.database import get_db
 from sqlalchemy.orm import Session
 from typing import Optional
 from app.security import get_current_user
+from app.repositories.tickets import get_tickets_for_user,get_ticket_for_user
 
 router = APIRouter(
     prefix="/tickets",
@@ -13,10 +14,17 @@ router = APIRouter(
 )
 
 @router.post("/",response_model=TicketResponse,status_code=status.HTTP_201_CREATED)
-def create_ticket(ticket:TicketCreate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    if not db.get(User,ticket.owner_id):
-        raise HTTPException(status_code=404,detail="Owner Not Found")
-    new_ticket = Ticket(**ticket.model_dump())
+def create_ticket(
+    ticket:TicketCreate,
+    current_user:User=Depends(get_current_user),
+    db:Session=Depends(get_db)
+    ):
+    new_ticket = Ticket(
+        title=ticket.title,
+        description=ticket.description,
+        owner_id=current_user.id,
+        status=Ticket_status.active
+        )
     db.add(new_ticket)
     db.commit()
     db.refresh(new_ticket)
@@ -35,21 +43,24 @@ def get_all_tickets(ticket_status:Optional[Ticket_status]=Query(None,alias="stat
     if priority is not None:
         filters.append(Ticket.priority==priority)
 
-    query = db.query(Ticket).filter(*filters)
+    query = get_tickets_for_user(db,current_user,filters)
     total = query.count()
-    tickets = query.order_by(Ticket.id).offset((page-1)*page_size).limit(page_size).all()
+    tickets = (query.order_by(Ticket.id)
+               .offset((page-1)*page_size)
+               .limit(page_size)
+               .all())
     return {"count":total,"tickets":tickets}
 
 @router.get("/{id}",response_model=TicketResponse)
 def ticket_with_id(id:int,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    ticket = db.get(Ticket,id)
+    ticket = get_ticket_for_user(db,current_user,id)
     if not ticket:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
     return ticket
 
 @router.put("/{id}",response_model=TicketResponse,status_code=status.HTTP_200_OK)
 def update_full_ticket(id:int  , body:TicketUpdate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    t = db.get(Ticket,id)
+    t = get_ticket_for_user(db,current_user,id)
     if not t:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
     for k , v in body.model_dump().items():
@@ -60,7 +71,7 @@ def update_full_ticket(id:int  , body:TicketUpdate,current_user:User=Depends(get
     return t
 @router.patch("/{id}",response_model=TicketResponse,status_code=status.HTTP_200_OK)
 def update_partial_content(id:int,body:TicketPartialUpdate,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    t = db.get(Ticket,id)
+    t = get_ticket_for_user(db,current_user,id)
     if not t:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
     for k , v in body.model_dump(exclude_unset=True).items():
@@ -73,7 +84,7 @@ def update_partial_content(id:int,body:TicketPartialUpdate,current_user:User=Dep
 
 @router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
 def delete_ticket(id:int,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    ticket = db.get(Ticket,id)
+    ticket = get_ticket_for_user(db,current_user,id)
     if not ticket:
         raise HTTPException(status_code=404,detail="Ticket Not Found")
     db.delete(ticket)

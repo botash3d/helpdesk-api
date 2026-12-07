@@ -6,6 +6,7 @@ from app.main import app , get_db
 from dotenv import load_dotenv
 import os
 from app.models import User
+from app.security import hash_password
 load_dotenv()
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
@@ -38,7 +39,7 @@ def client(db_session):
 
 @pytest.fixture
 def test_user(db_session):
-    user = User(name="Test User",email="test@example.com",hashed_password="5246vxc$%#6")
+    user = User(name="Test User",email="test@example.com",hashed_password=hash_password("pass123"))
     db_session.add(user)
     db_session.commit()
     db_session.refresh(user)

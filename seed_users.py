@@ -1,6 +1,8 @@
 from faker import Faker
 from app.database import SessionLocal
-from app.models import User
+from app.models import User,Roles
+import random
+from app.security import hash_password
 
 fake = Faker()
 
@@ -9,10 +11,12 @@ def seed_users(count:int=250):
     try:
         users=[]
         for _ in range(count):
+            user_role=random.choices([Roles.customer,Roles.agent],weights=[95,5],k=1)[0]
             user =User(
                 name=fake.name(),
                 email=fake.email(),
-                hashed_password=fake.password()
+                hashed_password=hash_password(fake.password()),
+                role=user_role
             )
             users.append(user)
 
