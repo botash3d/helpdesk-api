@@ -6,11 +6,14 @@ from sqlalchemy.orm import Session
 from app.database import engine,Base,get_db
 from sqlalchemy import text
 from app.routers import tickets,users,auth
+from app.middleware.logging import RequestLoggingMiddleware
 
 
 Base.metadata.create_all(bind=engine)
 
 app= FastAPI()
+
+app.add_middleware(RequestLoggingMiddleware)
 
 app.include_router(tickets.router)
 app.include_router(users.router)

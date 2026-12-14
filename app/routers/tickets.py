@@ -5,8 +5,8 @@ from app.schemas.tickets import *
 from app.database import get_db
 from sqlalchemy.orm import Session
 from typing import Optional
-from app.security import get_current_user
-from app.repositories.tickets import get_tickets_for_user,get_ticket_for_user
+from app.auth.dependencies import get_current_user
+from app.repositories.ticket_repo import get_tickets_for_user,get_ticket_for_user
 
 router = APIRouter(
     prefix="/tickets",

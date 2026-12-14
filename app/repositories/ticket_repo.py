@@ -14,3 +14,4 @@ def get_tickets_for_user(db:Session,current_user:User,filters:list):
     if current_user.role != Roles.agent:
         query = query.filter(current_user.id==Ticket.owner_id)
     return query
+
