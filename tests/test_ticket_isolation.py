@@ -147,8 +147,13 @@ def test_protected_route_rejects_bad_tokens(client, customer_a, corrupt):
     elif corrupt == "malformed":
         headers = {"Authorization": "Bearer not-a-real-jwt"}
     else:  # tampered
-        bad_char = "a" if token[-1] != "a" else "b"
-        headers = {"Authorization": f"Bearer {token[:-1]}{bad_char}"}
+        header, payload, signature = token.split(".")
+        mid = len(signature) // 2
+        chars = list(signature)
+        chars[mid] = "a" if chars[mid] != "a" else "b"
+        tampered_signature = "".join(chars)
+        tampered_token = f"{header}.{payload}.{tampered_signature}"
+        headers = {"Authorization": f"Bearer {tampered_token}"}
 
     resp = client.get("/tickets/", headers=headers)
     assert resp.status_code == 401

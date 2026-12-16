@@ -8,6 +8,9 @@ import os
 from app.models import User
 from app.security import hash_password
 load_dotenv()
+import app.services.notifications as notifications_module
+
+
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 if not TEST_DATABASE_URL:
@@ -15,6 +18,15 @@ if not TEST_DATABASE_URL:
 
 engine = create_engine(TEST_DATABASE_URL)
 TestingSessionLocal = sessionmaker(bind=engine)
+@pytest.fixture(autouse=True)
+def patch_notifications_session():
+    """
+    send_notification() opens its own DB session via SessionLocal(),
+    independent of FastAPI's dependency injection — so it normally
+    points at the real dev DB even during tests. Redirect it to the
+    test DB for every test automatically.
+    """
+    notifications_module.SessionLocal = TestingSessionLocal
 
 @pytest.fixture
 def db_session():

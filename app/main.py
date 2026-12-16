@@ -3,13 +3,12 @@ from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
-from app.database import engine,Base,get_db
+from app.database import get_db
 from sqlalchemy import text
-from app.routers import tickets,users,auth,demo
+from app.routers import tickets,users,auth,demo,jobs
 from app.middleware.logging import RequestLoggingMiddleware
 
 
-Base.metadata.create_all(bind=engine)
 
 app= FastAPI()
 
@@ -19,6 +18,7 @@ app.include_router(tickets.router)
 app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(demo.router)
+app.include_router(jobs.router)
 
 
 

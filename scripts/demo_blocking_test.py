@@ -21,4 +21,6 @@ async def main():
         total = time.perf_counter() - start
         print(f"\nTotal wall time for all 5: {total:.2f}s")
 
-asyncio.run(main())
+
+if __name__ == "__main__":
+    asyncio.run(main())
