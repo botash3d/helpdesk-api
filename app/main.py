@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.database import engine,Base,get_db
 from sqlalchemy import text
-from app.routers import tickets,users,auth
+from app.routers import tickets,users,auth,demo
 from app.middleware.logging import RequestLoggingMiddleware
 
 
@@ -18,6 +18,7 @@ app.add_middleware(RequestLoggingMiddleware)
 app.include_router(tickets.router)
 app.include_router(users.router)
 app.include_router(auth.router)
+app.include_router(demo.router)
 
 
 
