@@ -7,10 +7,10 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.config import settings
 from app.database import get_db
 from app.middleware.logging import RequestLoggingMiddleware
 from app.routers import auth, demo, jobs, stats, tickets, users
-from app.config import settings
 
 app= FastAPI()
 
