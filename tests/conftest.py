@@ -1,16 +1,17 @@
+import os
+
 import pytest
+from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+
 from app.database import Base
-from app.main import app , get_db
-from dotenv import load_dotenv
-import os
+from app.main import app, get_db
 from app.models import User
 from app.security import hash_password
+
 load_dotenv()
 import app.services.notifications as notifications_module
-
-
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 if not TEST_DATABASE_URL:

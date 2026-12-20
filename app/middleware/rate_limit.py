@@ -1,7 +1,9 @@
-from fastapi import Request, HTTPException, status, Depends
+import time
+
+from fastapi import Depends, HTTPException, Request, status
+
 from app.auth.dependencies import get_current_user
 from app.models import User
-import time
 
 RATE_LIMIT = 60       # requests
 WINDOW_SECONDS = 60   # per this many seconds

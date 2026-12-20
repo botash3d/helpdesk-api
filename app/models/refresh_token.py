@@ -1,8 +1,17 @@
-from datetime import datetime
-from sqlalchemy import Column,String,Integer,Boolean,ForeignKey,DateTime,Index,func
+from sqlalchemy import (
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.orm import relationship
-from app.models import User
+
 from app.database import Base
+
 
 class RefreshToken(Base):
     __tablename__="refresh_tokens"

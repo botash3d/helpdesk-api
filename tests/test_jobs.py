@@ -1,7 +1,7 @@
 # tests/test_jobs.py
 
-from app.models import Job, JobStatus
 import app.services.notifications as notifications_module
+from app.models import Job, JobStatus
 
 
 def test_send_notification_marks_job_failed_on_bad_ticket(db_session, test_user):

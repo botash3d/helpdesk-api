@@ -1,7 +1,8 @@
-from pydantic import BaseModel
-from app.models.orders import Order_status
 from datetime import datetime
 
+from pydantic import BaseModel
+
+from app.models.orders import Order_status
 
 
 class OrderCreate(BaseModel):

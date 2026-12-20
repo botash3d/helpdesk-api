@@ -1,5 +1,7 @@
 from sqlalchemy.orm import Session
+
 from app.models import RefreshToken
+
 
 def get_by_hash(db:Session,token_hash:str)->RefreshToken | None:
     return db.query(RefreshToken).filter(RefreshToken.token_hash==token_hash).first()

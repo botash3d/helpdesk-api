@@ -1,6 +1,9 @@
-from datetime import datetime , timezone
-from sqlalchemy import Column,Integer,String,Text,DateTime,ForeignKey
+from datetime import UTC, datetime
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+
 from app.database import Base
+
 
 class Outbox(Base):
     __tablename__="outbox"
@@ -10,4 +13,4 @@ class Outbox(Base):
     recipient = Column(String, nullable=False)
     subject = Column(String, nullable=False)
     body = Column(Text, nullable=False)
-    sent_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    sent_at = Column(DateTime(timezone=True), default=lambda: datetime.now(UTC))

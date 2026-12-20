@@ -1,5 +1,7 @@
-from app.models import Ticket,Ticket_status,Roles,User
 from sqlalchemy.orm import Session
+
+from app.models import Roles, Ticket, User
+
 
 def get_ticket_for_user(db:Session,current_user:User,ticket_id:int):
     ticket = db.get(Ticket,ticket_id)

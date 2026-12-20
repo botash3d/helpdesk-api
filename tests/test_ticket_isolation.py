@@ -1,10 +1,11 @@
-import pytest
-from app.models import User, Ticket, Roles, Ticket_status, Priorities
-from app.security import hash_password
-from jose import jwt
-from datetime import datetime, timezone, timedelta
-from app.config import settings
+from datetime import UTC, datetime, timedelta
 
+import pytest
+from jose import jwt
+
+from app.config import settings
+from app.models import Priorities, Roles, Ticket, Ticket_status, User
+from app.security import hash_password
 
 # ---------- FIXTURES ----------
 
@@ -208,7 +209,7 @@ def test_register_duplicate_email_returns_409(client):
 def test_protected_route_rejects_expired_token(client, customer_a):
     expired_payload = {
         "sub": customer_a.email,
-        "exp": datetime.now(timezone.utc) - timedelta(minutes=1),
+        "exp": datetime.now(UTC) - timedelta(minutes=1),
     }
     expired_token = jwt.encode(expired_payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 

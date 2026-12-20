@@ -1,6 +1,8 @@
 import asyncio
 import time
+
 import httpx
+
 
 async def hit_once(client, i, url):
     start = time.perf_counter()

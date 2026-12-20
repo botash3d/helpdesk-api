@@ -1,7 +1,9 @@
 import asyncio
-from app.database import SessionLocal
-from app.models import Job,Ticket,Outbox,JobStatus
+
 from arq.worker import Retry
+
+from app.database import SessionLocal
+from app.models import Job, JobStatus, Outbox, Ticket
 
 MAX_TRIES = 3
 
@@ -41,7 +43,7 @@ def _send_notification_sync(job_id: int, ticket_id: int):
             job.error = None
             db.commit()
 
-        except Exception as e:
+        except Exception:
             db.rollback()
             raise
     finally:

@@ -1,7 +1,8 @@
-import argon2 
-from argon2.exceptions import VerifyMismatchError,VerificationError
 import hashlib
 import secrets
+
+import argon2
+from argon2.exceptions import VerificationError, VerifyMismatchError
 
 pwd_hasher = argon2.PasswordHasher()
 

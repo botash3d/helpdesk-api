@@ -5,9 +5,8 @@ Revises: 07f1b8067a4b
 Create Date: ...
 
 """
-from alembic import op
-import sqlalchemy as sa
 
+from alembic import op
 
 revision = '346ed87b9e82'
 down_revision = '07f1b8067a4b'

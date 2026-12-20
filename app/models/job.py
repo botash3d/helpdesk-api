@@ -1,8 +1,11 @@
 import enum
-from datetime import datetime,timezone
-from sqlalchemy import Column,Integer,String,Text,DateTime,ForeignKey
+from datetime import UTC, datetime
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import ENUM
+
 from app.database import Base
+
 
 class JobStatus(str,enum.Enum):
     pending = "pending"
@@ -18,10 +21,10 @@ class Job(Base):
     status = Column(ENUM(JobStatus, name="job_status"), nullable=False, default=JobStatus.pending)
     attempts = Column(Integer,nullable=False,default=0)
     error = Column(Text,nullable=True)
-    created_at = Column(DateTime(timezone=True),default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime(timezone=True),default=lambda: datetime.now(UTC))
     updated_at = Column(
         DateTime(timezone=True),
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc)
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC)
     )
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)

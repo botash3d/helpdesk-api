@@ -1,15 +1,15 @@
-from fastapi import FastAPI,Depends,Request
-from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi.responses import JSONResponse
-from sqlalchemy.orm import Session
-from app.database import get_db
-from sqlalchemy import text 
-from app.routers import tickets,users,auth,demo,jobs,stats
-from app.middleware.logging import RequestLoggingMiddleware
 from arq import create_pool
 from arq.connections import RedisSettings
+from fastapi import Depends, FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.database import get_db
+from app.middleware.logging import RequestLoggingMiddleware
+from app.routers import auth, demo, jobs, stats, tickets, users
 
 app= FastAPI()
 

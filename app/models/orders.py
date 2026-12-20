@@ -1,8 +1,10 @@
-from sqlalchemy import Column,Integer,String,Numeric,DateTime,func,ForeignKey
-from app.database import Base
 from enum import Enum
+
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, Numeric, String, func
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import relationship
+
+from app.database import Base
 
 
 class Order_status(str,Enum):

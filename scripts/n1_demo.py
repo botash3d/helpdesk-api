@@ -1,10 +1,10 @@
-from sqlalchemy import event , create_engine,select
-from sqlalchemy.orm import selectinload,sessionmaker
-
-from dotenv import load_dotenv
 import os
 
-from app.models import Ticket,User
+from dotenv import load_dotenv
+from sqlalchemy import create_engine, event, select
+from sqlalchemy.orm import selectinload, sessionmaker
+
+from app.models import Ticket
 
 load_dotenv()
 

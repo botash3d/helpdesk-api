@@ -1,10 +1,11 @@
-from fastapi import APIRouter,Depends,Request
-from sqlalchemy import select , func
-from sqlalchemy.orm import Session
 import json
-from app.models import Ticket
-from app.database import get_db
 
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.database import get_db
+from app.models import Ticket
 
 router = APIRouter(
     prefix="/stats",

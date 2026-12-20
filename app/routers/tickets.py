@@ -1,16 +1,15 @@
-from fastapi import APIRouter,HTTPException,Depends,status,Query,Request
-from app.models.tickets import Ticket,Ticket_status
-from app.models import User,Roles
-from app.schemas.tickets import *
-from app.database import get_db
-from sqlalchemy.orm import Session
-from typing import Optional
-from app.auth.dependencies import get_current_user
-from app.repositories.ticket_repo import get_tickets_for_user,get_ticket_for_user
-from app.services.notifications import send_notification
-from app.models import Job, JobStatus
-from app.middleware.rate_limit import rate_limiter
 import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy.orm import Session
+
+from app.auth.dependencies import get_current_user
+from app.database import get_db
+from app.middleware.rate_limit import rate_limiter
+from app.models import Job, JobStatus, User
+from app.models.tickets import Ticket, Ticket_status
+from app.repositories.ticket_repo import get_ticket_for_user, get_tickets_for_user
+from app.schemas.tickets import *
 
 router = APIRouter(
     prefix="/tickets",
@@ -51,9 +50,9 @@ async def create_ticket(
     return new_ticket
 
 @router.get("/",response_model=TicketListResponse)
-def get_all_tickets(ticket_status:Optional[Ticket_status]=Query(None,alias="status"),
+def get_all_tickets(ticket_status:Ticket_status | None=Query(None,alias="status"),
                     current_user:User=Depends(get_current_user),
-                    priority:Optional[Priorities]=None,
+                    priority:Priorities | None=None,
                     page:int=Query(1,ge=1),
                     page_size:int=Query(10,ge=5,le=100),
                     db:Session=Depends(get_db)):

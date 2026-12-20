@@ -1,7 +1,9 @@
-from faker import Faker
-from app.database import SessionLocal
-from app.models import Ticket , User,Ticket_status,Priorities
 import random
+
+from faker import Faker
+
+from app.database import SessionLocal
+from app.models import Priorities, Ticket, Ticket_status, User
 
 fake = Faker()
 

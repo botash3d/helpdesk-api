@@ -1,6 +1,8 @@
-from pydantic import BaseModel,Field , ConfigDict ,field_validator
-from app.models.tickets import Ticket_status,Priorities
 from datetime import datetime
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.models.tickets import Priorities, Ticket_status
 
 
 class TicketCreate(BaseModel):

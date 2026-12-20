@@ -1,8 +1,10 @@
-from app.database import Base
-from sqlalchemy import Column,Integer,String,func,DateTime
+from enum import Enum
+
+from sqlalchemy import Column, DateTime, Integer, String, func
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import relationship
-from enum import Enum
+
+from app.database import Base
 
 
 class Roles(str,Enum):

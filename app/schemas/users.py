@@ -1,5 +1,7 @@
-from pydantic import BaseModel,EmailStr,Field , ConfigDict ,field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
 from app.models.user import Roles
+
 
 class UserCreate(BaseModel):
     name:str

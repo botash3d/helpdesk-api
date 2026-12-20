@@ -1,7 +1,9 @@
-from faker import Faker
-from app.database import SessionLocal
-from app.models import User,Roles
 import random
+
+from faker import Faker
+
+from app.database import SessionLocal
+from app.models import Roles, User
 from app.security import hash_password
 
 fake = Faker()

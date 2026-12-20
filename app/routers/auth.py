@@ -1,19 +1,25 @@
-from app.config import settings
-from fastapi.security import OAuth2PasswordRequestForm
-from fastapi import APIRouter,Depends,HTTPException,status
-from app.models import User,RefreshToken
-from app.schemas.users import UserCreate,UserResponse
-from app.schemas.auth import RefreshTokenRequest,LogoutRequest,TokenPairResponse
-from sqlalchemy.orm import Session
-from app.database import get_db
-from app.security import hash_password,verify_password,hash_token,generate_raw_token
-from app.auth.jwt import create_access_token,decode_access_token
-from sqlalchemy.exc import IntegrityError
-from app.repositories.refresh_token_repo import get_by_hash,revoke_all_for_user,rotate,revoke_one
-from app.repositories.user_repo import get_by_email
-from datetime import datetime,timezone,timedelta
-from app.auth.rate_limit import check_login_rate_limit
+from datetime import UTC, datetime, timedelta
 
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.auth.jwt import create_access_token
+from app.auth.rate_limit import check_login_rate_limit
+from app.config import settings
+from app.database import get_db
+from app.models import RefreshToken, User
+from app.repositories.refresh_token_repo import (
+    get_by_hash,
+    revoke_all_for_user,
+    revoke_one,
+    rotate,
+)
+from app.repositories.user_repo import get_by_email
+from app.schemas.auth import LogoutRequest, RefreshTokenRequest, TokenPairResponse
+from app.schemas.users import UserCreate, UserResponse
+from app.security import generate_raw_token, hash_password, hash_token, verify_password
 
 router = APIRouter(
     prefix="/auth",
@@ -49,7 +55,7 @@ def login_user(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = D
     refresh_row = RefreshToken(
         user_id=user.id,
         token_hash=hash_token(raw_refresh_token),
-        expires_at=datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_TTL_DAYS),
+        expires_at=datetime.now(UTC) + timedelta(days=settings.REFRESH_TOKEN_TTL_DAYS),
     )
     db.add(refresh_row)
     db.commit()
@@ -70,14 +76,14 @@ def refresh_token_endpoint(body:RefreshTokenRequest,db:Session=Depends(get_db)):
         revoke_all_for_user(db,row.user_id)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Refresh token reuse detected; all sessions revoked")
 
-    if row.expires_at < datetime.now(timezone.utc):
+    if row.expires_at < datetime.now(UTC):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="Refresh token expired")
 
     new_raw_token = generate_raw_token()
     new_row = RefreshToken(
         user_id=row.user_id,
         token_hash=hash_token(new_raw_token),
-        expires_at=datetime.now(timezone.utc)+timedelta(days=settings.REFRESH_TOKEN_TTL_DAYS)
+        expires_at=datetime.now(UTC)+timedelta(days=settings.REFRESH_TOKEN_TTL_DAYS)
     )
     rotate(db=db,old_row=row,new_row=new_row)
 

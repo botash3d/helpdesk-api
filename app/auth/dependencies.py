@@ -1,12 +1,10 @@
-from fastapi import Depends,HTTPException,status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt,JWTError
-from sqlalchemy import select
+from jose import JWTError, jwt
 from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.models import User
 from app.repositories.user_repo import get_by_email
 
 oauth_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")

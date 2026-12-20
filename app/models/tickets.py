@@ -1,8 +1,19 @@
-from sqlalchemy import Column,Integer,String,DateTime,func,ForeignKey,CheckConstraint
-from app.database import Base
 from enum import Enum
+
+from sqlalchemy import (
+    CheckConstraint,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    func,
+)
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import relationship
+
+from app.database import Base
+
 
 class Ticket_status(str,Enum):
     active='active'
