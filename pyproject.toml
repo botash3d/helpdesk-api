@@ -3,3 +3,4 @@ ignore = ["B008", "N999", "BLE001", "ASYNC251"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
+asyncio_mode = "auto"

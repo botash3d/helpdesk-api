@@ -1,10 +1,13 @@
 # tests/test_jobs.py
 
+import pytest
+
 import app.services.notifications as notifications_module
 from app.models import Job, JobStatus
 
 
-def test_send_notification_marks_job_failed_on_bad_ticket(db_session, test_user):
+@pytest.mark.asyncio
+async def test_send_notification_marks_job_failed_on_bad_ticket(db_session, test_user):
     job = Job(
         type="send_notification",
         payload='{"ticket_id": 99999}',
@@ -14,7 +17,8 @@ def test_send_notification_marks_job_failed_on_bad_ticket(db_session, test_user)
     db_session.commit()
     db_session.refresh(job)
 
-    notifications_module.send_notification(job_id=job.id, ticket_id=99999)
+    fake_ctx = {"job_try": 3}  # >= MAX_TRIES, so it takes the "mark failed" branch, not Retry
+    await notifications_module.send_notification(fake_ctx, job_id=job.id, ticket_id=99999)
 
     db_session.refresh(job)
     assert job.status == JobStatus.failed
