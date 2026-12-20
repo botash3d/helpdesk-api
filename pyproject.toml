@@ -4,7 +4,4 @@ ignore = ["B008", "N999", "BLE001", "ASYNC251"]
 [tool.pytest.ini_options]
 pythonpath = ["."]
 asyncio_mode = "auto"
-
-# pyproject.toml
-[project.optional-dependencies]
-dev = ["pytest", "pytest-asyncio", "faker", "ruff"]
+asyncio_default_fixture_loop_scope = "function"
