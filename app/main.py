@@ -4,8 +4,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.database import get_db
-from sqlalchemy import text
-from app.routers import tickets,users,auth,demo,jobs
+from sqlalchemy import text 
+from app.routers import tickets,users,auth,demo,jobs,stats
 from app.middleware.logging import RequestLoggingMiddleware
 from arq import create_pool
 from arq.connections import RedisSettings
@@ -20,6 +20,7 @@ app.include_router(users.router)
 app.include_router(auth.router)
 app.include_router(demo.router)
 app.include_router(jobs.router)
+app.include_router(stats.router)
 
 @app.on_event("startup")
 async def on_startup():
@@ -55,4 +56,3 @@ async def unhandled_exc_handler(request:Request,exc:Exception):
         status_code=500,
         content={"error":{"code":500,"message":"Internal Server Error"}}
     )
-    
