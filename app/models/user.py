@@ -22,4 +22,4 @@ class User(Base):
     tickets = relationship("Ticket",back_populates="owner",cascade="all , delete-orphan", passive_deletes=True)
 
     orders = relationship("Order",back_populates="owner",cascade="all , delete-orphan", passive_deletes=True)
-    refresh_tokens=relationship("RefreshToken",back_populates="user")
+    refresh_tokens = relationship("RefreshToken", back_populates="user", cascade="all, delete-orphan")

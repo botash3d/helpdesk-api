@@ -15,11 +15,19 @@ router = APIRouter(
 @router.get("/",response_model=list[UserResponse])
 def get_users(skip:int=0,limit:int=50,db:Session=Depends(get_db)):
     return db.query(User).offset(skip).limit(limit).all()
-@router.delete("/{id}")
-def delete_user(id:int,db:Session=Depends(get_db)):
-    user=db.get(User,id)
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(
+    id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    if current_user.id != id and current_user.role != Roles.agent:
+        raise HTTPException(status_code=403, detail="Not authorized to delete this user")
+
+    user = db.get(User, id)
     if not user:
-        raise HTTPException(status_code=404 , detail="User not Found")
+        raise HTTPException(status_code=404, detail="User not found")
+
     db.delete(user)
     db.commit()
 

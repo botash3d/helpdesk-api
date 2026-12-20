@@ -7,7 +7,8 @@ from app.database import get_db
 from sqlalchemy import text
 from app.routers import tickets,users,auth,demo,jobs
 from app.middleware.logging import RequestLoggingMiddleware
-
+from arq import create_pool
+from arq.connections import RedisSettings
 
 
 app= FastAPI()
@@ -20,6 +21,9 @@ app.include_router(auth.router)
 app.include_router(demo.router)
 app.include_router(jobs.router)
 
+@app.on_event("startup")
+async def on_startup():
+    app.state.redis = await create_pool(RedisSettings(host="redis",port=6379))
 
 
 @app.get("/health")

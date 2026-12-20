@@ -1,4 +1,4 @@
-from fastapi import APIRouter,HTTPException,Depends,status,Query,BackgroundTasks
+from fastapi import APIRouter,HTTPException,Depends,status,Query,Request
 from app.models.tickets import Ticket,Ticket_status
 from app.models import User,Roles
 from app.schemas.tickets import *
@@ -17,9 +17,9 @@ router = APIRouter(
 )
 
 @router.post("/", response_model=TicketResponse, status_code=status.HTTP_201_CREATED)
-def create_ticket(
+async def create_ticket(
     ticket: TicketCreate,
-    background_tasks: BackgroundTasks,
+    request: Request,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -36,13 +36,14 @@ def create_ticket(
     job = Job(
         type="send_notification",
         payload=json.dumps({"ticket_id": new_ticket.id}),
-        user_id=current_user.id
+        user_id=current_user.id,
+        status=JobStatus.pending,
     )
     db.add(job)
     db.commit()
     db.refresh(job)
 
-    background_tasks.add_task(send_notification, job_id=job.id, ticket_id=new_ticket.id)
+    await request.app.state.redis.enqueue_job("send_notification", job.id, new_ticket.id)
 
     return new_ticket
 
@@ -98,10 +99,10 @@ def update_partial_content(id:int,body:TicketPartialUpdate,current_user:User=Dep
 
     return t
 
-@router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
-def delete_ticket(id:int,current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    ticket = get_ticket_for_user(db,current_user,id)
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_ticket(id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    ticket = get_ticket_for_user(db, current_user, id)
     if not ticket:
-        raise HTTPException(status_code=404,detail="Ticket Not Found")
+        raise HTTPException(status_code=404, detail="Ticket Not Found")
     db.delete(ticket)
     db.commit()
