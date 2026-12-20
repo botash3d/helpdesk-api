@@ -10,6 +10,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.database import get_db
 from app.middleware.logging import RequestLoggingMiddleware
 from app.routers import auth, demo, jobs, stats, tickets, users
+from app.config import settings
 
 app= FastAPI()
 
@@ -24,7 +25,7 @@ app.include_router(stats.router)
 
 @app.on_event("startup")
 async def on_startup():
-    app.state.redis = await create_pool(RedisSettings(host="redis",port=6379))
+    app.state.redis = await create_pool(RedisSettings(host=settings.REDIS_HOST, port=settings.REDIS_PORT))
 
 
 @app.get("/health")
