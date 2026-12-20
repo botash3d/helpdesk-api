@@ -43,4 +43,5 @@ jobs:
       - name: Run tests
         env:
           DATABASE_URL: postgresql://testuser:testpass@localhost:5432/testdb
+          SECRET_KEY: test-secret-key-for-ci-only
         run: pytest
